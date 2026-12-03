@@ -5181,7 +5181,7 @@ No matching component was found for:
   }
 `),kx=45,Ax=80,jx=9.75,Mx=20,Nx=new Color(1,1,1),Px=new Color(`#c9ffe8`),Fx=new Color(`#8a6f4a`);function WaterSurface(){let e=useTexture(Dx),t=(0,P.useRef)(null),{camera:n}=useThree(),i=My(e=>e.sceneEffects.waterClarity),o=My(e=>e.disruptionKey!==null),s=(0,P.useMemo)(()=>{let e=new nu(kx,kx,Ax,Ax);return e.rotateX(-Math.PI/2),e},[]),u=(0,P.useMemo)(()=>{let e=new Ox;return e.side=2,e.fog=!0,e},[]);return(0,P.useEffect)(()=>{e.colorSpace=_n,e.needsUpdate=!0,u.uMatcap=e},[u,e]),useFrame((e,s)=>{u.uTime=e.clock.elapsedTime;let f=o?Fx:i?Px:Nx;u.uTint.lerp(f,s),t.current.position.set(n.position.x,n.position.y+jx,n.position.z-Mx)}),(0,$.jsx)(`mesh`,{ref:t,geometry:s,material:u,frustumCulled:!1})}useTexture.preload(Dx);var Ix=createXRStore({emulate:!1,controller:!1,hand:!1,offerSession:`immersive-vr`,frameBufferScaling:1.2,foveation:.1}),Lx=`<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Intervention Flows (WIP)</title>
+<title>Horizontal Expansion Menu</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&family=IBM+Plex+Mono:wght@600&display=swap">
@@ -5490,6 +5490,9 @@ button:focus-visible{outline:2px solid var(--accent-hi);outline-offset:3px}
 #Uf .ul{left:0;top:86px;width:420px;text-align:center}
 @keyframes upulse{0%,100%{opacity:1}50%{opacity:.55}}
 #P{width:1240px;height:720px}
+#retBtn.wait{background:linear-gradient(rgba(79,224,200,.06),rgba(79,224,200,.06)),rgba(12,26,30,.78);border-top-color:rgba(79,224,200,.45);color:rgba(232,241,239,.6);cursor:default}
+#retBtn.wait .ar1,#retBtn.wait .ar2,#retBtn.wait .ar3{background:rgba(79,224,200,.6)}
+#retBtn.wait.hov{background:linear-gradient(rgba(79,224,200,.06),rgba(79,224,200,.06)),rgba(12,26,30,.78)}
 
 </style>
 
@@ -5771,9 +5774,9 @@ if(!CAPTIONS)CS.forEach(w=>w.style.display='none');
 // is centred on the middle window pane: its outer edges sit at ±47.9°, the uprights at ±50°, so both margins match.
 // panel centres from the Figma VR frames (x on the 1815-wide glass canvas -> degrees left of straight ahead)
 const AZ={L:32.367*Math.PI/180,R:-37.325*Math.PI/180,rail:46.305*Math.PI/180};
-let lh=156,rh=270;
+let lh=232,rh=270;
 function setLeft(h){lh=h;$('#Lf').style.height=h+'px';{const tt=h-(window.RET_ON?168:92);$('#tokens').style.top=tt+'px';$('#tokLine').style.top=tt+'px';$('#retBtn').style.top=(h-76)+'px'}bend(LS,PW,h,AZ.L,GLASS.bottom)}
-setLeft(156);
+setLeft(232);
 // Operations panel: 224 tall normally; grows upward to 335 to reveal the speaker card only while someone is talking
 const R_HEAD=161,R_MID=152,R_SPK=132; // Figma Operations: header + toggle / mission row / speaker card
 let rM=0,rS=0; // how far the mission row and the speaker card are open (0..1)
@@ -6083,7 +6086,7 @@ function reset(){intReset();
   $('#ring').classList.remove('pulse');stopSweep();$('#ocean').classList.remove('scanned');scanned=false;healthOn=false;
   hideTags();
   $('#vSpecies').classList.remove('on');$('#vActions').classList.remove('on');$('#bar').style.opacity=1;$('#barO').style.opacity=0;$('#barB').style.opacity=0;$('#Lf').classList.remove('stage2');$('#tokLine').style.opacity=0;
-  closeTray(true);setLeft(156);resetR();$('#barHot').setAttribute('aria-expanded','false');$('#end').classList.add('gone');$('#cam').classList.remove('menu');lookHome();
+  closeTray(true);setLeft(232);resetR();$('#barHot').setAttribute('aria-expanded','false');$('#end').classList.add('gone');$('#cam').classList.remove('menu');lookHome();
 }
 /* ---------- ambient underwater bed (the game slice's own ambient_base loop, at the game's 40 % level) ---------- */
 let ambGain=null;
@@ -6121,7 +6124,7 @@ const waitNote=(n,ms)=>new Promise(r=>{(noteW[n]=noteW[n]||[]).push(r);if(ms)set
 
 /* ---------- state ---------- */
 const G={round:1,tokens:12,health:-4,taken:{},roundTaken:0,ongoing:0,patrolLeft:0,runoffPending:false,busy:false};
-window.RET_ON=false;window.HOLD_SPK=false;window.PHOTO_OPEN=false;
+window.RET_ON=true;window.HOLD_SPK=false;window.PHOTO_OPEN=false; // Return to surface is always on the Actions menu
 const closedH=()=>window.RET_ON?232:156;
 function meta(sp,i){const t=CARDS.cards[sp][i].items.map(x=>x[5]),ii=t.indexOf('Impact'),oi=t.indexOf('Ongoing impact per round');
   return {cost:parseInt(t[0])||0,imp:parseInt(t[ii+1])||0,ong:oi>=0?parseInt(t[oi+1])||0:0,once:t.includes('One-off action'),name:SPECIES[sp].names[i]}}
@@ -6250,7 +6253,7 @@ async function quota(k,n,id){
 async function endRound(){
   if(G.busy||window.PHOTO_OPEN)return;G.busy=true;const id=run;
   $('#barGlow').classList.remove('beckon');if(open)await closeMenu();
-  showReturn(false);hideTakenNow();if(rM>0)animR('m',0,380);
+  hideTakenNow();if(rM>0)animR('m',0,380);
   emit({type:'surface'});await waitNote('surfaced',window.PROTO_EMBED?7000:1200);if(!alive(id))return;
   if(G.round>=6){await speak('a_end',id);finish('All six rounds complete');G.busy=false;return}
   G.round++;setRound();G.tokens=12;setTok();G.roundTaken=0;if(G.patrolLeft>0)G.patrolLeft--;
@@ -6262,6 +6265,8 @@ async function endRound(){
   G.busy=false;$('#barGlow').classList.add('beckon');
 }
 $('#retBtn').onclick=()=>endRound();
+// Figma states: Ready (aqua) when the player can end the round, Waiting while a sequence plays or the photo is open
+$('#retBtn').classList.add('on');setLeft(closedH());setInterval(()=>$('#retBtn').classList.toggle('wait',!!(G.busy||window.PHOTO_OPEN)),120);
 
 /* ---------- round after runoff mitigation: Raj calls, sends a photo ---------- */
 let chimeT=null;
@@ -6305,14 +6310,15 @@ $('#exitHot').onclick=()=>{reset();$('#start').classList.add('gone');flow()};
 /* ---------- restart ---------- */
 function intReset(){
   Object.assign(G,{round:1,tokens:12,health:-4,taken:{},roundTaken:0,ongoing:0,patrolLeft:0,runoffPending:false,busy:false});
-  window.RET_ON=false;window.HOLD_SPK=false;window.PHOTO_OPEN=false;window.intEvents.length=0;
+  window.RET_ON=true;window.HOLD_SPK=false;window.PHOTO_OPEN=false;window.intEvents.length=0;
   Object.keys(noteW).forEach(n=>window.intNotify(n));clearInterval(chimeT);callClock(false);
   VO_ALL().forEach(i=>{const a=voEl(i);if(a){a.pause();a.currentTime=0}});
-  setRound();setTok();placeMark(-4);$('#hMark').classList.remove('up');$('#retBtn').classList.remove('on');
+  setRound();setTok();placeMark(-4);$('#hMark').classList.remove('up');$('#retBtn').classList.add('on');
   hideTakenNow();$('#notif').classList.remove('on','view','seen');$('#rSpk').classList.remove('call');
   showP(false);setPhotoW(0);showL(true);showU(false);
 }
 setRound();setTok();placeMark(-4);
+window.intDebug={G,endRound:()=>endRound(),selectAction:(a,b)=>selectAction(a,b),fast:v=>{window.__fast=v}};
 
 <\/script>
 <script type="module">
