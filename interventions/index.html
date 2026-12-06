@@ -6017,12 +6017,12 @@ function sweep(ms=4200){const els=$$('.topo'),t0=performance.now(),D=ms/(window.
 function stopSweep(){sweepId++;$$('.topo').forEach(s=>s.style.opacity=0)}
 async function scan(id){
   $('#comms').classList.add('scanning');$('#commsHd').textContent='Health scan · Sweeping reef';
-  sfx('sfx_scan');sweep(3000);
+  sweep(3000);
   $('#scanBar').animate([{width:'0%'},{width:'100%'}],{duration:1700/(window.__fast||1),easing:'cubic-bezier(.3,.6,.4,1)',fill:'forwards'});
   await countUp($('#scanPct'),100,1700);if(!alive(id))return;
   $('#ocean').classList.add('scanned');$('#commsHd').textContent='Health scan · Complete';
 }
-async function revealTags(id){for(const sp of ['kelp','kina','snapper','crayfish']){if(!alive(id))return;const t=$('#tag-'+sp);t.classList.add('on');sfx('sfx_pop');
+async function revealTags(id){for(const sp of ['kelp','kina','snapper','crayfish']){if(!alive(id))return;const t=$('#tag-'+sp);t.classList.add('on');
   t.querySelector('.bar i').style.width=t.dataset.v+'%';countUp(t.querySelector('.val'),+t.dataset.v);await wait(260)}}
 
 /* ---------- right console states ---------- */
@@ -6125,7 +6125,7 @@ let gate={};const waitFor=k=>new Promise(r=>gate[k]=r);
 let scanned=false,healthOn=false;
 function hideTags(){$$('.tag').forEach(t=>{t.classList.remove('on');t.querySelector('.bar i').style.width='0';t.querySelector('.val').textContent='0%'})}
 async function setHealth(on){healthOn=on;setToggle(on);$('#ocean').classList.toggle('scanned',on);$('#toggleHot').setAttribute('aria-pressed',String(on));
-  if(on){sfx('sfx_scan');sweep(3000);await wait(900);if(healthOn)revealTags(run)}
+  if(on){sweep(3000);await wait(900);if(healthOn)revealTags(run)}
   else{stopSweep();hideTags()}}
 $('#toggleHot').onclick=()=>{if(gate.toggle){const g=gate.toggle;gate.toggle=null;g();return}if(scanned)setHealth(!healthOn)};
 $('#barHot').onclick=()=>{if(window.PHOTO_OPEN||(typeof G!=='undefined'&&G.busy&&!G.inCall&&!gate.bar))return;$('#barGlow').classList.remove('beckon');if(gate.bar){const g=gate.bar;gate.bar=null;g();return}if(!menuReady)return;open?closeMenu():openMenu()};
@@ -6140,9 +6140,10 @@ async function flow(){
   $('#wayR').classList.remove('on');$('#toggleGlow').classList.remove('beckon');
   setToggle(true);healthOn=true;$('#toggleHot').setAttribute('aria-pressed','true');
   await wait(350);if(!alive(id))return;
+  const hs=VOM.rec_hs?say('rec_hs',id):null; // health-scan voiceover runs through the scan
   await scan(id);if(!alive(id))return;
-  scanned=true;await revealTags(id);if(VOM.rec_hs){await wait(700);if(!alive(id))return;await say('rec_hs',id);if(!alive(id))return}
-  await wait(900);if(!alive(id))return;
+  scanned=true;await revealTags(id);if(hs){await hs;if(!alive(id))return}
+  await wait(hs?250:900);if(!alive(id))return;
   $('#comms').classList.remove('scanning');
   {let m=null,landed=0;await say('vo2',id,()=>{m=mission(IMG.mChoose,id).then(()=>{landed=performance.now()})});if(!alive(id))return;await m;if(!alive(id))return;
    await wait(Math.max(450,1600-(performance.now()-landed)));if(!alive(id))return;if(!speaking)await animR('s',0);if(!alive(id))return}
