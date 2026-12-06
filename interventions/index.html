@@ -6251,7 +6251,7 @@ async function speak(l,id){$('#rSpk').classList.remove('call');await say(l,id)}
 const railY=v=>401.5-v*34.2;
 function placeMark(v){$('#hMark').style.top=(railY(v)-15)+'px';$('#hMark .val').textContent=(v>0?'+':'')+Math.round(v)}
 async function addHealth(p){if(!p)return;const from=G.health,to=Math.max(-10,Math.min(10,from+p));G.health=to;
-  $('#hMark').classList.add('up');sfx('sfx_health');
+  $('#hMark').classList.add('up');
   await new Promise(r=>{const t0=performance.now(),D=1400/(window.__fast||1);const st=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);placeMark(from+(to-from)*e);k<1?requestAnimationFrame(st):r()};requestAnimationFrame(st)});
   placeMark(to);setTimeout(()=>$('#hMark').classList.remove('up'),1600)}
 
