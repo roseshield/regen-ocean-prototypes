@@ -6175,8 +6175,8 @@ window.RET_ON=true;window.HOLD_SPK=false;window.PHOTO_OPEN=false; // Return to s
 const closedH=()=>window.RET_ON?232:156;
 function meta(sp,i){const t=CARDS.cards[sp][i].items.map(x=>x[5]),ii=t.indexOf('Impact'),oi=t.indexOf('Ongoing impact per round');
   return {cost:parseInt(t[0])||0,imp:parseInt(t[ii+1])||0,ong:oi>=0?parseInt(t[oi+1])||0:0,once:t.includes('One-off action'),name:SPECIES[sp].names[i]}}
-const FLOW={'Kina Bounty':'kina','Fund Fisheries Patrols':'patrol','Reseed Kelp':'reseed','Adjust Snapper Quota':'qs','Adjust Crayfish Quota':'qc','Runoff Mitigation':'runoff'};
-const TITLE={kina:'Kina bounty implemented',patrol:'Fisheries patrols increased',reseed:'Reseeding kelp',qs:'Snapper quota adjusted',qc:'Crayfish quota adjusted',runoff:'Runoff mitigation underway'};
+const FLOW={'Kina Bounty':'kina','Commercial Harvest':'harvest','Fund Fisheries Patrols':'patrol','Reseed Kelp':'reseed','Adjust Snapper Quota':'qs','Adjust Crayfish Quota':'qc','Runoff Mitigation':'runoff'};
+const TITLE={kina:'Kina bounty implemented',harvest:'Commercial harvesting commencing',patrol:'Fisheries patrols increased',reseed:'Reseeding kelp',qs:'Snapper quota adjusted',qc:'Crayfish quota adjusted',runoff:'Runoff mitigation underway'};
 const MAXN={patrol:2}; // patrols last 3 rounds and the game has 6, so they can be funded twice
 
 /* ---------- static art ---------- */
@@ -6291,7 +6291,8 @@ async function selectAction(sp,i){
   await showTaken(TITLE[k]||m.name);if(!alive(id))return;await wait(300);
   if(k==='patrol'){await speak(n===0?rv('rec_fp1','a_fp1'):rv('rec_fp2','a_fp2'),id);if(!alive(id))return;await boat('patrol',id);if(!alive(id))return;await settle()}
   else if(k==='reseed'){{const j=Math.min(n,2);await speak(rv('rec_rk'+(j+1),'a_rk'+(j+1)),id)};if(!alive(id))return;await boat('gravel',id);if(!alive(id))return;await settle()}
-  else if(k==='kina'){await speak(rv('rec_kb','a_kb'),id);if(!alive(id))return;await divers(id);if(!alive(id))return;await settle()}
+  // Commercial Harvest: same divers sequence as Kina Bounty for now (Figma: 'same animation briefing'); same line until its own script lands
+  else if(k==='kina'||k==='harvest'){await speak(k==='harvest'&&VOM.rec_ch?'rec_ch':rv('rec_kb','a_kb'),id);if(!alive(id))return;await divers(id);if(!alive(id))return;await settle()}
   else if(k==='qs'||k==='qc'){await quota(k,n,id);if(!alive(id))return;await settle()}
   else if(k==='runoff'){const rec=!!VOM.rec_ro_call;await speak(rec?'rec_ro_intro':'a_ro1',id);if(!alive(id))return;await ringRaj(id);if(!alive(id))return;
     if(rec)await callTake('rec_ro_call',id);else await callLines(['r_ro2','a_ro3','r_ro4'],id);if(!alive(id))return;
