@@ -5987,7 +5987,7 @@ for(const k in IMG){const c=IMG[k].indexOf(','),bin=atob(IMG[k].slice(c+1)),u=ne
   IMG[k]=URL.createObjectURL(new Blob([u],{type:IMG[k].slice(5,IMG[k].indexOf(';'))}))}
 
 /* ---------- voice: recorded lines drive the waveform and the comms screen ---------- */
-const WORDS={"vo1": [["Gee,", 1.66], ["it’s", 2.4], ["looking", 2.58], ["pretty", 2.84], ["barren", 3.08], ["out", 3.34], ["there.", 3.54], ["Let’s", 4.48], ["do", 4.68], ["a", 4.8], ["health", 4.9], ["scan", 5.04], ["to", 5.32], ["get", 5.6], ["ourselves", 5.72], ["a", 5.96], ["health", 6.14], ["report.", 6.3]], "vo2": [["Looks", 2.12], ["like", 2.2], ["the", 2.38], ["kina", 2.56], ["numbers", 2.72], ["have", 3.02], ["gotten", 3.24], ["pretty", 3.5], ["excessive.", 4.12], ["They’ve", 5.68], ["been", 5.88], ["having", 6.2], ["a", 6.96], ["good", 7.16], ["feast", 7.28], ["on", 7.58], ["the", 7.78], ["kelp", 7.92], ["forest", 8.08], ["as", 8.3], ["well,", 8.54], ["which", 8.88], ["I", 9.1], ["can", 9.28], ["see", 9.4], ["is", 9.64], ["affecting", 9.78], ["the", 10.12], ["snapper", 10.38], ["and", 10.62], ["crayfish", 10.82], ["numbers", 11.16], ["too.", 11.48], ["Not", 12.56], ["telling", 12.78], ["you", 13.0], ["how", 13.16], ["to", 13.26], ["do", 13.36], ["your", 13.52], ["job,", 13.68], ["but", 14.08], ["I’d", 14.3], ["probably", 14.72], ["suggest", 14.88], ["getting", 15.2], ["on", 15.4], ["top", 15.6], ["of", 15.74], ["that", 15.88], ["ASAP.", 16.02]]};
+const WORDS={"vo1": [["Gee,", 1.66], ["it’s", 2.4], ["looking", 2.58], ["pretty", 2.84], ["barren", 3.08], ["out", 3.34], ["there.", 3.54], ["Let’s", 4.48], ["do", 4.68], ["a", 4.8], ["health", 4.9], ["scan", 5.04], ["to", 5.32], ["get", 5.6], ["ourselves", 5.72], ["a", 5.96], ["health", 6.14], ["report.", 6.3]], "vo2": [["They’ve", 5.68], ["been", 5.88], ["having", 6.2], ["a", 6.96], ["good", 7.16], ["feast", 7.28], ["on", 7.58], ["the", 7.78], ["kelp", 7.92], ["forest", 8.08], ["as", 8.3], ["well,", 8.54], ["which", 8.88], ["I", 9.1], ["can", 9.28], ["see", 9.4], ["is", 9.64], ["affecting", 9.78], ["the", 10.12], ["snapper", 10.38], ["and", 10.62], ["crayfish", 10.82], ["numbers", 11.16], ["too.", 11.48], ["Not", 12.56], ["telling", 12.78], ["you", 13.0], ["how", 13.16], ["to", 13.26], ["do", 13.36], ["your", 13.52], ["job,", 13.68], ["but", 14.08], ["I’d", 14.3], ["probably", 14.72], ["suggest", 14.88], ["getting", 15.2], ["on", 15.4], ["top", 15.6], ["of", 15.74], ["that", 15.88], ["ASAP.", 16.02]]};
 const wave=$('#wave');
 
 // same 28-bar shape as the Figma speaker card; covers the whole drawn waveform so nothing static shows through
@@ -6022,7 +6022,7 @@ function commsIdle(){$('#comms').classList.remove('live');$('#commsHd').textCont
 function caption(text){const boxes=$$('#cap');boxes.forEach(b=>b.innerHTML='');$('#comms').classList.add('live');$('#commsHd').textContent='Comms · Marine research lead';
   const words=text.split(' '),per=boxes.map(box=>words.map((w,i)=>{const s=document.createElement('span');s.className='todo';s.textContent=(i?' ':'')+w;box.appendChild(s);return s}));
   return words.map((_,i)=>multi(per.map(row=>row[i])))} // one proxy per word, covering every strip copy
-const VO_START={vo2:1.95}; // skip the opening "Whew!"
+const VO_START={vo2:5.55}; // start at They have (no Whew or kina-excessive sentence)
 function say(id,run_,atCue){
   return new Promise(res=>{
     const a=voEl(id),W=WORDS[id],spans=caption(W.map(w=>w[0]).join(' '));let done=false,cued=!atCue;
