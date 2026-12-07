@@ -6398,6 +6398,18 @@ async function quota(k,n,id){
   await speak(rv(rI,intro),id);if(!alive(id))return;await ringRaj(id);if(!alive(id))return;
   if(VOM[rC])await callTake(rC,id);else await callLines(['r_qb1','a_qb2','r_qb3','a_qb4'+x,'r_qb5'],id);if(!alive(id))return;await hangUp()}
 
+/* 9 Dec: rounds 2-6 mission card, "Choose an action from the actions menu". Drawn from the round-1 card (same icon,
+   same MISSION label, same DM Sans Bold text colour); the label moves up so the longer text sits on two lines. */
+let _mNext=null;
+async function missionNextSrc(){if(_mNext)return _mNext;
+  try{await Promise.all([document.fonts.load('700 38px "DM Sans"'),document.fonts.ready])}catch(e){}
+  const im=new Image();im.src=IMG.mChoose;await im.decode();
+  const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');
+  x.drawImage(im,0,0,104,c.height,0,0,104,c.height);                 // icon
+  x.drawImage(im,104,44,c.width-104,36,104,18,c.width-104,36);        // MISSION label, moved up
+  x.fillStyle='#e8f2ef';x.font='700 38px "DM Sans", sans-serif';x.textBaseline='alphabetic';
+  x.fillText('Choose an action from',116,104);x.fillText('the actions menu',116,150);
+  return _mNext=c.toDataURL('image/png')}
 /* ---------- next round ---------- */
 async function endRound(){
   if(G.busy||window.PHOTO_OPEN||window.D_OPEN)return;
@@ -6405,14 +6417,16 @@ async function endRound(){
   G.busy=true;const id=run;
   $('#barGlow').classList.remove('beckon');if(open)await closeMenu();
   hideTakenNow();if(rM>0)animR('m',0,380);
-  emit({type:'surface',year:G.round,final:G.round>=6});await waitNote('surfaced',window.PROTO_EMBED?9000:1200); // game shows the Time Passing screen on the blackif(!alive(id))return;
+  emit({type:'surface',year:G.round,final:G.round>=6});await waitNote('surfaced',window.PROTO_EMBED?9000:1200);if(!alive(id))return; // game shows the Time Passing screen on the black
   if(G.round>=6){await speak(rv('rec_end','a_end'),id);finish('All six rounds complete');G.busy=false;return}
   G.round++;setRound();G.tokens=12;setTok();G.roundTaken=0;if(G.patrolLeft>0)G.patrolLeft--;
   await wait(600);if(!alive(id))return;
   if(G.ongoing){await addHealth(G.ongoing);if(!alive(id))return}
   if(G.runoffPending){G.runoffPending=false;await rajFollowUp(id)}
   else await speak(rv('rec_round','a_round'),id);
-  if(!alive(id))return;if(!speaking)await animR('s',0);
+  if(!alive(id))return;
+  await mission(await missionNextSrc(),id);if(!alive(id))return; // 9 Dec: Operations panel shows 'Choose an action from the actions menu' after the round re-entry line
+  if(!speaking)await animR('s',0);
   G.busy=false;$('#barGlow').classList.add('beckon');
 }
 $('#retBtn').onclick=()=>endRound();
