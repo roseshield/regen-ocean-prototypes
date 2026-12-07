@@ -5952,7 +5952,7 @@ for(const k in IMG){const c=IMG[k].indexOf(','),bin=atob(IMG[k].slice(c+1)),u=ne
   IMG[k]=URL.createObjectURL(new Blob([u],{type:IMG[k].slice(5,IMG[k].indexOf(';'))}))}
 
 /* ---------- voice: recorded lines drive the waveform and the comms screen ---------- */
-const WORDS={"vo1": [["Gee,", 1.66], ["it’s", 2.4], ["looking", 2.58], ["pretty", 2.84], ["barren", 3.08], ["out", 3.34], ["there.", 3.54], ["Let’s", 4.48], ["do", 4.68], ["a", 4.8], ["health", 4.9], ["scan", 5.04], ["to", 5.32], ["get", 5.6], ["ourselves", 5.72], ["a", 5.96], ["health", 6.14], ["report.", 6.3]], "vo2": [["Whew!", 1.42], ["Looks", 2.12], ["like", 2.2], ["the", 2.38], ["kina", 2.56], ["numbers", 2.72], ["have", 3.02], ["gotten", 3.24], ["pretty", 3.5], ["excessive.", 4.12], ["They’ve", 5.68], ["been", 5.88], ["having", 6.2], ["a", 6.96], ["good", 7.16], ["feast", 7.28], ["on", 7.58], ["the", 7.78], ["kelp", 7.92], ["forest", 8.08], ["as", 8.3], ["well,", 8.54], ["which", 8.88], ["I", 9.1], ["can", 9.28], ["see", 9.4], ["is", 9.64], ["affecting", 9.78], ["the", 10.12], ["snapper", 10.38], ["and", 10.62], ["crayfish", 10.82], ["numbers", 11.16], ["too.", 11.48], ["Not", 12.56], ["telling", 12.78], ["you", 13.0], ["how", 13.16], ["to", 13.26], ["do", 13.36], ["your", 13.52], ["job,", 13.68], ["but", 14.08], ["I’d", 14.3], ["probably", 14.72], ["suggest", 14.88], ["getting", 15.2], ["on", 15.4], ["top", 15.6], ["of", 15.74], ["that", 15.88], ["ASAP.", 16.02]]};
+const WORDS={"vo1": [["Gee,", 1.66], ["it’s", 2.4], ["looking", 2.58], ["pretty", 2.84], ["barren", 3.08], ["out", 3.34], ["there.", 3.54], ["Let’s", 4.48], ["do", 4.68], ["a", 4.8], ["health", 4.9], ["scan", 5.04], ["to", 5.32], ["get", 5.6], ["ourselves", 5.72], ["a", 5.96], ["health", 6.14], ["report.", 6.3]], "vo2": [["Looks", 2.12], ["like", 2.2], ["the", 2.38], ["kina", 2.56], ["numbers", 2.72], ["have", 3.02], ["gotten", 3.24], ["pretty", 3.5], ["excessive.", 4.12], ["They’ve", 5.68], ["been", 5.88], ["having", 6.2], ["a", 6.96], ["good", 7.16], ["feast", 7.28], ["on", 7.58], ["the", 7.78], ["kelp", 7.92], ["forest", 8.08], ["as", 8.3], ["well,", 8.54], ["which", 8.88], ["I", 9.1], ["can", 9.28], ["see", 9.4], ["is", 9.64], ["affecting", 9.78], ["the", 10.12], ["snapper", 10.38], ["and", 10.62], ["crayfish", 10.82], ["numbers", 11.16], ["too.", 11.48], ["Not", 12.56], ["telling", 12.78], ["you", 13.0], ["how", 13.16], ["to", 13.26], ["do", 13.36], ["your", 13.52], ["job,", 13.68], ["but", 14.08], ["I’d", 14.3], ["probably", 14.72], ["suggest", 14.88], ["getting", 15.2], ["on", 15.4], ["top", 15.6], ["of", 15.74], ["that", 15.88], ["ASAP.", 16.02]]};
 const wave=$('#wave');
 
 // same 28-bar shape as the Figma speaker card; covers the whole drawn waveform so nothing static shows through
@@ -5987,6 +5987,7 @@ function commsIdle(){$('#comms').classList.remove('live');$('#commsHd').textCont
 function caption(text){const boxes=$$('#cap');boxes.forEach(b=>b.innerHTML='');$('#comms').classList.add('live');$('#commsHd').textContent='Comms · Marine research lead';
   const words=text.split(' '),per=boxes.map(box=>words.map((w,i)=>{const s=document.createElement('span');s.className='todo';s.textContent=(i?' ':'')+w;box.appendChild(s);return s}));
   return words.map((_,i)=>multi(per.map(row=>row[i])))} // one proxy per word, covering every strip copy
+const VO_START={vo2:1.95}; // skip the opening "Whew!"
 function say(id,run_,atCue){
   return new Promise(res=>{
     const a=voEl(id),W=WORDS[id],spans=caption(W.map(w=>w[0]).join(' '));let done=false,cued=!atCue;
@@ -5995,11 +5996,11 @@ function say(id,run_,atCue){
     const dur=()=>(isFinite(a.duration)&&a.duration>0?a.duration:8)*1000;
     const upto=t=>{const n=W.filter(w=>w[1]<=t+.05).length;spans.forEach((s,i)=>s.className=i<n?'said':'todo');if(!cued&&t*1000>=.8*dur()){cued=true;atCue()}};
     const tick=setInterval(()=>{if(!alive(run_)){a.pause();fin();return}if(!a.paused)upto(a.currentTime)},60);
-    a.currentTime=0;a.muted=muted;a.onended=fin;speaking=id;a._live=true;
+    a.currentTime=(VO_START[id]||0);a.muted=muted;a.onended=fin;speaking=id;a._live=true;
     a.play().catch(()=>{ // no audio permission: time the captions without sound
       const t0=performance.now();const D=dur();a.onended=null;
-      a._wantAt=()=>done?null:(performance.now()-t0)/1000; // a later tap / trigger press (protoAPI.prime) joins the line here with sound
-      const iv=setInterval(()=>{const t=(performance.now()-t0)/1000;upto(t);if(t*1000>=D){clearInterval(iv);fin()}},60)});
+      a._wantAt=()=>done?null:(performance.now()-t0)/1000+(VO_START[id]||0); // a later tap / trigger press (protoAPI.prime) joins the line here with sound
+      const iv=setInterval(()=>{const t=(performance.now()-t0)/1000+(VO_START[id]||0);upto(t);if(t*1000>=D){clearInterval(iv);fin()}},60)});
   });
 }
 
@@ -6312,7 +6313,7 @@ async function selectAction(sp,i){
   if((m.once&&n>=1)||(MAXN[k]&&n>=MAXN[k])){shake();return}
   if(m.cost>G.tokens){shake();flashShort();return}
   G.busy=true;const id=run;G.pending={imp:m.imp,ong:m.ong,patrol:k==='patrol',runoff:k==='runoff'};
-  cards.forEach(c=>{c.classList.remove('press');void c.offsetWidth;c.classList.add('press')});sfx('sfx_select');
+  cards.forEach(c=>{c.classList.remove('press');void c.offsetWidth;c.classList.add('press')});
   await wait(280);if(!alive(id))return;
   G.taken[m.name]=n+1;G.roundTaken++;
   await spendTokens(m.cost);if(!alive(id))return;await wait(450);
