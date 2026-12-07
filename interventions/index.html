@@ -6366,7 +6366,7 @@ async function selectAction(sp,i){
   else if(k==='qs'||k==='qc'){await quota(k,n,id);if(!alive(id))return;await settle()}
   else if(k==='runoff'){const rec=!!VOM.rec_ro_call;await speak(rec?'rec_ro_intro':'a_ro1',id);if(!alive(id))return;await ringRaj(id);if(!alive(id))return;
     if(rec)await callTake('rec_ro_call',id);else await callLines(['r_ro2','a_ro3','r_ro4'],id);if(!alive(id))return;
-    await hangUp();await speak(rec?'rec_ro_outro':'a_ro5',id);if(!alive(id))return;await settle()}
+    await hangUp();if(!alive(id))return;await settle()} // 9 Dec: Aroha's "keen to get going on that one" outro removed
   else{await speak('a_gen',id);if(!alive(id))return;await settle()}
   if(!alive(id))return;
   await wait(500);if(!speaking)await animR('s',0);
