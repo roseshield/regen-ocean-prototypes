@@ -5555,6 +5555,10 @@ button:focus-visible{outline:2px solid var(--accent-hi);outline-offset:3px}
 #P .pm .tt{left:126px!important;top:35px!important;font:700 19px/25px var(--display)!important;color:#e8f1ef}
 #P .pm .sub{left:126px!important;top:65px!important;font:600 11px/15px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#7fa8c9}
 
+/* one-off action already in place: the whole card fades back, button text included (8 Dec) */
+#track .card.used{opacity:.45;transition:opacity .4s}
+#track .card.used .sel .btn{opacity:1}
+
 </style>
 
 <div id="view">
@@ -6302,7 +6306,7 @@ async function divers(id){if(!window.PROTO_EMBED){await wait(2500);return}emit({
 /* ---------- actions ---------- */
 function applyTaken(sp){SPECIES[sp].names.forEach((n,i)=>{if(SPECIES[sp].locked[i])return;const m=meta(sp,i),k=FLOW[n],c=G.taken[n]||0;
   const done=!!((m.once&&c>=1)||(MAXN[k]&&c>=MAXN[k])),poor=!done&&m.cost>G.tokens;
-  $$(\`.card[data-i="\${i}"]\`).forEach(e=>{e.classList.toggle('taken',done);e.classList.toggle('poor',poor)});
+  $$(\`.card[data-i="\${i}"]\`).forEach(e=>{e.classList.toggle('taken',done);e.classList.toggle('used',done&&!!m.once);e.classList.toggle('poor',poor)});
   const lab=done?(m.once?'Already in place':'Limit reached'):poor?'Not enough tokens':'Select action';
   $$(\`.card[data-i="\${i}"] .sel .btn\`).forEach(b=>{if(b.textContent!==lab)b.textContent=lab})})}
 {const _f=fillTray;fillTray=function(sp){_f(sp);applyTaken(sp)}}
