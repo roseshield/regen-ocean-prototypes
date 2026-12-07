@@ -6181,7 +6181,7 @@ async function flow(){
   scanned=true;await revealTags(id);if(hs){await hs;if(!alive(id))return}
   await wait(hs?250:900);if(!alive(id))return;
   $('#comms').classList.remove('scanning');
-  {let m=null,landed=0;await say('vo2',id,()=>{m=mission(IMG.mChoose,id).then(()=>{landed=performance.now()})});if(!alive(id))return;await m;if(!alive(id))return;
+  {const landed=await mission(IMG.mChoose,id).then(()=>performance.now());if(!alive(id))return; /* 9 Dec: vo2 removed */
    await wait(Math.max(450,1600-(performance.now()-landed)));if(!alive(id))return;if(!speaking)await animR('s',0);if(!alive(id))return}
   await wait(500);if(!alive(id))return;
   nudgeHome();$('#wayL').classList.add('on');$('#barGlow').classList.add('beckon');
